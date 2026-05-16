@@ -3,8 +3,19 @@
 #include "../config/settings.h"
 #include "../utils.h"
 
+struct ClockHandData {
+    GPoint clock_center, tick_point;
+    float mag;
+    int base_xo, base_yo;
+    int center_xo, center_yo;
+    int dx, dy;
+};
+
 #define CLOCK_X_OFFSET 85
 #define CLOCK_Y_OFFSET 32
+
+#define ANALOG_CLOCK_CENTER GPoint(136, 82)
+#define DEFAULT_CLOCK_CENTER GPoint(136, 110)
 
 static Layer* canvas;
 static TextLayer *date_text_layer, *clock_text_layer, *large_clock_text_layer,
@@ -19,32 +30,68 @@ static const GSize hour_hand_rect = GSize(51, 51);
 static const float HAND_BASE_OFFSET = 2.0f;
 static const float HAND_BASE_HALF_WIDTH = 6.5f;
 
-static GPoint clock_center = GPoint(136, 110);
+static GPoint clock_center;
 static GRect minute_hand_bounds, hour_hand_bounds;
 
-static int local_hour = 0;
+void calculate_clock_hand_data(struct ClockHandData* clock_hand_data) {
+    int dx = clock_hand_data->tick_point.x - clock_hand_data->clock_center.x;
+    int dy = clock_hand_data->tick_point.y - clock_hand_data->clock_center.y;
+    float mag = my_sqrt(dx * dx + dy * dy);
 
-static int addntl_offsets[12][2] = {
-    {0, 0},  // 12
-    {1, 0},  // 1
-    {0, 0},  // 2
-    {0, 1},  // 3
-    {0, 0},  // 4
-    {1, 0},  // 5
-    {1, 0},  // 6
-    {1, 0},  // 7
-    {0, 1},  // 8
-    {0, 1},  // 9
-    {0, 0},  // 10
-    {0, 0}   // 11
-};
+    clock_hand_data->dx = dx;
+    clock_hand_data->dy = dy;
+    clock_hand_data->mag = mag;
+
+    // Calculate the offset we need to apply so that the normal vector's create
+    // a triangle with the base size we want.
+    clock_hand_data->base_xo =
+        (int)((-(clock_hand_data->dy) / clock_hand_data->mag) *
+              HAND_BASE_HALF_WIDTH);
+    clock_hand_data->base_yo =
+        (int)((clock_hand_data->dx / clock_hand_data->mag) *
+              HAND_BASE_HALF_WIDTH);
+
+    // Calculate an offset to move the center from the bottom of the triangle.
+    clock_hand_data->center_xo =
+        (int)(clock_hand_data->dx / clock_hand_data->mag * HAND_BASE_OFFSET);
+    clock_hand_data->center_yo =
+        (int)(clock_hand_data->dy / clock_hand_data->mag * HAND_BASE_OFFSET);
+}
+
+void draw_clock_hand(GContext* ctx, struct ClockHandData* clock_hand_data) {
+    int center_xo = clock_hand_data->center_xo;
+    int center_yo = clock_hand_data->center_xo;
+    int base_xo = clock_hand_data->base_xo;
+    int base_yo = clock_hand_data->base_yo;
+
+    GPoint clock_center = clock_hand_data->clock_center;
+    GPoint tick_point = clock_hand_data->tick_point;
+
+    GPoint hand_p1 = GPoint(clock_center.x - base_xo - center_xo,
+                            clock_center.y - base_yo - center_yo);
+
+    GPoint hand_p2 = GPoint(clock_center.x + base_xo - center_xo,
+                            clock_center.y + base_yo - center_yo);
+
+    GPoint hand_p3 = GPoint(tick_point.x - center_xo, tick_point.y - center_yo);
+
+    GPathInfo path_info = {.num_points = 3,
+                           .points = (GPoint[]){hand_p1, hand_p2, hand_p3}};
+
+    GPath* clock_hand_path = gpath_create(&path_info);
+
+    graphics_context_set_fill_color(ctx, get_clock_hands_color());
+    gpath_draw_filled(ctx, clock_hand_path);
+
+    graphics_context_set_stroke_color(ctx, GColorBlack);
+    gpath_draw_outline(ctx, clock_hand_path);
+
+    gpath_destroy(clock_hand_path);
+}
 
 void redraw_xclock() {
-    if (get_clock_display_mode() == ANALOG) {
-        clock_center = GPoint(136, 82);
-    } else {
-        clock_center = GPoint(136, 110);
-    }
+    clock_center = get_clock_display_mode() == ANALOG ? ANALOG_CLOCK_CENTER
+                                                      : DEFAULT_CLOCK_CENTER;
 
     minute_hand_bounds = GRect(clock_center.x - (minute_hand_rect.w / 2),
                                clock_center.y - (minute_hand_rect.h / 2),
@@ -70,75 +117,23 @@ void redraw_xclock() {
 void update_clock_canvas(Layer* layer, GContext* ctx) {
     graphics_context_set_compositing_mode(ctx, GCompOpSet);
 
-    // BMC TODO, this could probably use some refactoring.
+    struct ClockHandData minute_hand_data = {
+        .clock_center = clock_center,
+        .tick_point =
+            gpoint_from_polar(minute_hand_bounds, GOvalScaleModeFitCircle,
+                              DEG_TO_TRIGANGLE(minute_hand_angle))};
 
-    // Calcuate the point along the clock's circle where the tip of the hand
-    // should point.
-    GPoint minute_hand_point =
-        gpoint_from_polar(minute_hand_bounds, GOvalScaleModeFitCircle,
-                          DEG_TO_TRIGANGLE(minute_hand_angle));
-    GPoint hour_hand_point =
-        gpoint_from_polar(hour_hand_bounds, GOvalScaleModeFitCircle,
-                          DEG_TO_TRIGANGLE(hour_hand_angle));
+    struct ClockHandData hour_hand_data = {
+        .clock_center = clock_center,
+        .tick_point =
+            gpoint_from_polar(hour_hand_bounds, GOvalScaleModeFitCircle,
+                              DEG_TO_TRIGANGLE(hour_hand_angle))};
 
-    GPoint hour_hand_center = GPoint(clock_center.x, clock_center.y);
-    hour_hand_center.x += addntl_offsets[local_hour][0];
-    hour_hand_center.y += addntl_offsets[local_hour][1];
+    calculate_clock_hand_data(&minute_hand_data);
+    calculate_clock_hand_data(&hour_hand_data);
 
-    // Calculate the magnitude of each hand.
-    int minute_dx = minute_hand_point.x - clock_center.x;
-    int minute_dy = minute_hand_point.y - clock_center.y;
-    int hour_dx = hour_hand_point.x - clock_center.x;
-    int hour_dy = hour_hand_point.y - clock_center.y;
-
-    float minute_mag = my_sqrt(minute_dx * minute_dx + minute_dy * minute_dy);
-    float hour_mag = my_sqrt(hour_dx * hour_dx + hour_dy * hour_dy);
-
-    // Calculate the offset we need to apply so that the normal vector's create
-    // a triangle with the base size we want.
-    int minute_x = (int)((-minute_dy / minute_mag) * HAND_BASE_HALF_WIDTH);
-    int minute_y = (int)((minute_dx / minute_mag) * HAND_BASE_HALF_WIDTH);
-    int hour_x = (int)((-hour_dy / hour_mag) * HAND_BASE_HALF_WIDTH);
-    int hour_y = (int)((hour_dx / hour_mag) * HAND_BASE_HALF_WIDTH);
-
-    // Calculate an offset to move the center from the bottom of the triangle.
-    int minute_ox = (int)(minute_dx / minute_mag * HAND_BASE_OFFSET);
-    int minute_oy = (int)(minute_dy / minute_mag * HAND_BASE_OFFSET);
-    int hour_ox = (int)(hour_dx / hour_mag * HAND_BASE_OFFSET);
-    int hour_oy = (int)(hour_dy / hour_mag * HAND_BASE_OFFSET);
-
-    // Construct the path info containing the three points of each triangle.
-    GPathInfo minute_path_info = {
-        .num_points = 3,
-        .points = (GPoint[]){GPoint(clock_center.x - minute_x - minute_ox,
-                                    clock_center.y - minute_y - minute_oy),
-                             GPoint(clock_center.x + minute_x - minute_ox,
-                                    clock_center.y + minute_y - minute_oy),
-                             GPoint(minute_hand_point.x - minute_ox,
-                                    minute_hand_point.y - minute_oy)}};
-
-    GPathInfo hour_path_info = {
-        .num_points = 3,
-        .points = (GPoint[]){
-            GPoint(clock_center.x - hour_x - hour_ox,
-                   clock_center.y - hour_y - hour_oy),
-            GPoint(clock_center.x + hour_x - hour_ox,
-                   clock_center.y + hour_y - hour_oy),
-            GPoint(hour_hand_point.x - hour_ox, hour_hand_point.y - hour_oy)}};
-
-    GPath* minute_hand = gpath_create(&minute_path_info);
-    GPath* hour_hand = gpath_create(&hour_path_info);
-
-    graphics_context_set_fill_color(ctx, get_clock_hands_color());
-    gpath_draw_filled(ctx, minute_hand);
-    gpath_draw_filled(ctx, hour_hand);
-
-    graphics_context_set_stroke_color(ctx, GColorBlack);
-    gpath_draw_outline(ctx, minute_hand);
-    gpath_draw_outline(ctx, hour_hand);
-
-    gpath_destroy(minute_hand);
-    gpath_destroy(hour_hand);
+    draw_clock_hand(ctx, &minute_hand_data);
+    draw_clock_hand(ctx, &hour_hand_data);
 }
 
 void tick_xclock() {
@@ -150,8 +145,8 @@ void tick_xclock() {
     minute_hand_angle = local_time->tm_min * (360.0f / 60.0f);
     hour_hand_angle = (local_time->tm_hour * (360.0f / 12.0f)) +
                       (local_time->tm_min * (30.0f / 60.0f));
-    
-    local_hour = local_time->tm_hour % 12;
+
+    int local_hour = local_time->tm_hour % 12;
     if (local_hour == 0) local_hour = 12;
 
     APP_LOG(APP_LOG_LEVEL_INFO,
@@ -179,7 +174,7 @@ void tick_xclock() {
     text_layer_set_text(date_text_layer, date_buffer);
     text_layer_set_text(large_clock_text_layer, clock_buffer);
     text_layer_set_text(large_date_text_layer, date_buffer);
-    
+
     redraw_xclock();
 }
 
