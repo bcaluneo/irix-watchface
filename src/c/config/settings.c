@@ -12,7 +12,7 @@ enum ClockDisplayMode get_clock_display_mode() {
     return settings.clock_display_mode;
 }
 
-enum DistanceUnit get_distance_unit() { return settings.distance_unit; }
+enum PblViewDisplayMode get_pblview_display_mode() { return settings.pblview_display_mode; }
 
 void set_bg_color(GColor color) { settings.bg_color = color; }
 
@@ -22,15 +22,15 @@ void set_clock_display_mode(enum ClockDisplayMode mode) {
     settings.clock_display_mode = mode;
 }
 
-void set_distance_unit(enum DistanceUnit distance_unit) {
-    settings.distance_unit = distance_unit;
+void set_pblview_display_mode(enum PblViewDisplayMode pblview_display_mode) {
+    settings.pblview_display_mode = pblview_display_mode;
 }
 
 void load_settings() {
     settings.bg_color = GColorVividCerulean;
     settings.clock_hands_color = GColorVividCerulean;
     settings.clock_display_mode = BOTH;
-    settings.distance_unit = IMPERIAL;
+    settings.pblview_display_mode = RNG;
 
     persist_read_data(SETTINGS_KEY, &settings, sizeof(settings));
 
@@ -40,8 +40,8 @@ void load_settings() {
             settings.clock_hands_color);
     APP_LOG(APP_LOG_LEVEL_DEBUG, "setting: clock_display_mode = %d",
             settings.clock_display_mode);
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "setting: distance_unit = %d",
-            settings.distance_unit);
+    APP_LOG(APP_LOG_LEVEL_DEBUG, "setting: pblview_display_mode = %d",
+            settings.pblview_display_mode);
 }
 
 void save_settings() {

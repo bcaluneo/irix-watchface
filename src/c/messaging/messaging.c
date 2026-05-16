@@ -4,16 +4,17 @@
 #include "../panels/background.h"
 #include "../panels/toolchest.h"
 #include "../panels/xclock.h"
+#include "../panels/pblview.h"
 
 void inbox_received(DictionaryIterator* iter, void* context) {
     Tuple* bg_color = dict_find(iter, MESSAGE_KEY_BG_COLOR);
     Tuple* clock_hands_color = dict_find(iter, MESSAGE_KEY_CLOCK_HANDS_COLOR);
     Tuple* xclock_disp_mode = dict_find(iter, MESSAGE_KEY_XCLOCK_MODE);
-    Tuple* distance_unit = dict_find(iter, MESSAGE_KEY_DISTANCE_UNIT);
+    Tuple* pblview_disp_mode = dict_find(iter, MESSAGE_KEY_PBLVIEW_MODE);
 
-    if (distance_unit) {
-        set_distance_unit(atoi(distance_unit->value->cstring));
-        APP_LOG(APP_LOG_LEVEL_DEBUG, "distance_unit = %d", get_distance_unit());
+    if (pblview_disp_mode) {
+        set_pblview_display_mode(atoi(pblview_disp_mode->value->cstring));
+        APP_LOG(APP_LOG_LEVEL_DEBUG, "pblview_disp_mode = %d", get_pblview_display_mode());
         tick_toolchest();
     }
 
@@ -34,6 +35,7 @@ void inbox_received(DictionaryIterator* iter, void* context) {
                 get_clock_display_mode());
     }
 
+    tick_pblview();
     redraw_bg();
     update_clock_bg();
     redraw_xclock();

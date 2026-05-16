@@ -7,25 +7,25 @@ enum ClockDisplayMode {
     BOTH, DIGITAL, ANALOG
 };
 
-enum DistanceUnit {
-    METRIC, IMPERIAL
+enum PblViewDisplayMode {
+    RNG, BPM
 };
 
 struct Settings {
     GColor bg_color, clock_hands_color;
     enum ClockDisplayMode clock_display_mode;
-    enum DistanceUnit distance_unit;
+    enum PblViewDisplayMode pblview_display_mode;
 };
 
 GColor get_bg_color();
 GColor get_clock_hands_color();
 enum ClockDisplayMode get_clock_display_mode();
-enum DistanceUnit get_distance_unit();
+enum PblViewDisplayMode get_pblview_display_mode();
 
 void set_bg_color(GColor color);
 void set_clock_hands_color(GColor color);
 void set_clock_display_mode(enum ClockDisplayMode clock_display_mode);
-void set_distance_unit(enum DistanceUnit distance_unit);
+void set_pblview_display_mode(enum PblViewDisplayMode pblview_display_mode);
 
 void load_settings();
 void save_settings();

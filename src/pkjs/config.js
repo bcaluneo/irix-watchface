@@ -31,6 +31,31 @@ module.exports = [
         defaultValue: "0"
       },
       {
+        type: "radiogroup",
+        messageKey: "PBLVIEW_MODE",
+        label: "pblview Display Metric",
+        options: [
+          {
+            "label": "Random (RNG)",
+            "value": "0"
+          },
+          {
+            "label": "Heart Rate (BPM)",
+            "value": "1"
+          }
+        ],
+        defaultValue: "0"
+      }
+    ],
+  },
+  {
+    type: "section",
+    items: [
+      {
+        type: "heading",
+        defaultValue: "Colors",
+      },
+      {
         type: "color",
         messageKey: "BG_COLOR",
         defaultValue: "00AAFF",
@@ -42,7 +67,7 @@ module.exports = [
         defaultValue: "00AAFF",
         label: "xclock Hands Color"
       }
-    ],
+    ]
   },
   {
     type: "submit",

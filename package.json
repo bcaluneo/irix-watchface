@@ -25,6 +25,7 @@
     },
     "messageKeys": [
       "CAN_CHIME_FLAG",
+      "PBLVIEW_MODE",
       "XCLOCK_MODE",
       "BG_COLOR",
       "CLOCK_HANDS_COLOR",
