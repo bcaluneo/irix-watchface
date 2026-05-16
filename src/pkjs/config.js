@@ -41,23 +41,7 @@ module.exports = [
         messageKey: "CLOCK_HANDS_COLOR",
         defaultValue: "00AAFF",
         label: "xclock Hands Color"
-      },
-      {
-        type: "radiogroup",
-        messageKey: "DISTANCE_UNIT",
-        label: "Distance Unit",
-        options: [
-          {
-            "label": "Metric",
-            "value": "0"
-          },
-          {
-            "label": "Imperial",
-            "value": "1"
-          }
-        ],
-        defaultValue: "1"
-      },
+      }
     ],
   },
   {

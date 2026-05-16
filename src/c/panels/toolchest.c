@@ -34,11 +34,11 @@ void tick_toolchest() {
     if (distance <= 0) {
         snprintf(distance_buffer, sizeof(distance_buffer), "%s", "N/A");
     } else {
-        enum DistanceUnit distance_unit = get_distance_unit();
+        MeasurementSystem disp_unit = health_service_get_measurement_system_for_display(HealthMetricWalkedDistanceMeters);
 
         APP_LOG(APP_LOG_LEVEL_DEBUG, "distance = %d", distance);
 
-        if (distance_unit == IMPERIAL) {
+        if (disp_unit == MeasurementSystemImperial || disp_unit == MeasurementSystemUnknown) {
             print_float(distance_buffer, sizeof(distance_buffer),
                         distance / 1609.344, 2);
             strcat(distance_buffer, "mi");
