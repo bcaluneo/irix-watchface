@@ -14,7 +14,7 @@ struct SegmentData {
 #define SEGMENT_WIDTH 3
 #define SEGMENT_COUNT BAR_WIDTH / SEGMENT_WIDTH
 
-#define LOOKBACK_MINUTES 600
+#define LOOKBACK_MINUTES 720
 static HealthMinuteData minute_data[LOOKBACK_MINUTES];
 
 static Layer* canvas;
@@ -24,8 +24,8 @@ static char title_buffer[32];
 
 static struct SegmentData display_segs[SEGMENT_COUNT];
 
-void populate_seg_from_bpm_sample(struct SegmentData* seg, int bpm,
-                                         int min_bpm, int max_bpm) {
+void populate_seg_from_bpm_sample(struct SegmentData* seg, int bpm, int min_bpm,
+                                  int max_bpm) {
     int normalized_pct = (bpm - min_bpm) * 100 / (max_bpm - min_bpm);
 
     if (normalized_pct < 0) normalized_pct = 0;
@@ -83,8 +83,7 @@ void populate_display_segs_from_bpm() {
     int samples[SEGMENT_COUNT] = {0};
     int filled = 0;
 
-    for (int i = num_records - 1; i >= 0 && filled < SEGMENT_COUNT;
-         --i) {
+    for (int i = num_records - 1; i >= 0 && filled < SEGMENT_COUNT; --i) {
         if (minute_data[i].is_invalid) continue;
 
         int bpm = minute_data[i].heart_rate_bpm;
@@ -102,21 +101,38 @@ void populate_display_segs_from_bpm() {
         return;
     }
 
+    int first_non_zero_ix = 0;
+    for (int i = 0; i < SEGMENT_COUNT; ++i) {
+        if (samples[i] > 0) {
+            first_non_zero_ix = i;
+            break;
+        }
+    }
+
+    int *effective_samples = NULL;
+    int effective_length = SEGMENT_COUNT;
+
+    // Skip over any 0 elements in the sample array without needing to reverse it.
+    if (first_non_zero_ix > 0) {
+        effective_samples = &samples[first_non_zero_ix];
+        effective_length = SEGMENT_COUNT - first_non_zero_ix;
+    }
+
     APP_LOG(APP_LOG_LEVEL_INFO, "Filled %d records, min_bpm = %d, max_bpm = %d",
             filled, min_bpm, max_bpm);
 
     int sum = 0;
     int count = 0;
 
-    for (int i = 0; i < SEGMENT_COUNT; ++i) {
+    for (int i = 0; i < effective_length; ++i) {
         struct SegmentData* segment = &display_segs[i];
-        int bpm = samples[i];
+        int ix = effective_length - 1 - i; // Reverse the order we render so oldest records are first.
+        int bpm = effective_samples ? effective_samples[ix] : samples[ix];
 
-        if (bpm > 0) {
-            sum += bpm;
-            count++;
-        }
+        if (bpm == 0) continue;
 
+        sum += bpm;
+        count++;
         populate_seg_from_bpm_sample(segment, bpm, min_bpm, max_bpm);
     }
 
