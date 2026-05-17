@@ -83,14 +83,13 @@ void populate_display_segs_from_bpm() {
     int samples[SEGMENT_COUNT] = {0};
     int filled = 0;
 
-    for (int i = num_records - 1; num_records >= 0 && filled < SEGMENT_COUNT;
+    for (int i = num_records - 1; i >= 0 && filled < SEGMENT_COUNT;
          --i) {
         if (minute_data[i].is_invalid) continue;
 
         int bpm = minute_data[i].heart_rate_bpm;
         if (bpm == 0) continue;
         if (bpm < min_bpm) min_bpm = bpm;
-
         if (bpm > max_bpm) max_bpm = bpm;
 
         samples[SEGMENT_COUNT - 1 - filled] = bpm;
