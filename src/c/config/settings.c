@@ -4,6 +4,10 @@
 
 static struct Settings settings;
 
+bool is_hourly_chime() {
+    return settings.is_hourly_chime;
+}
+
 GColor get_bg_color() { return settings.bg_color; }
 
 GColor get_clock_hands_color() { return settings.clock_hands_color; }
@@ -26,11 +30,16 @@ void set_pblview_display_mode(enum PblViewDisplayMode pblview_display_mode) {
     settings.pblview_display_mode = pblview_display_mode;
 }
 
+void set_hourly_chime(bool is_hourly_chime) {
+    settings.is_hourly_chime = is_hourly_chime;
+}
+
 void load_settings() {
     settings.bg_color = GColorVividCerulean;
     settings.clock_hands_color = GColorVividCerulean;
     settings.clock_display_mode = BOTH;
     settings.pblview_display_mode = RNG;
+    settings.is_hourly_chime = 1;
 
     persist_read_data(SETTINGS_KEY, &settings, sizeof(settings));
 

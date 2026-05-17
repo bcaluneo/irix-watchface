@@ -2,11 +2,11 @@
 
 #include "config/settings.h"
 #include "messaging/messaging.h"
+#include "panels/background.h"
 #include "panels/pblview.h"
 #include "panels/stats.h"
 #include "panels/toolchest.h"
 #include "panels/xclock.h"
-#include "panels/background.h"
 
 static Window* s_window;
 
@@ -21,26 +21,6 @@ static void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
     tick_toolchest();
     tick_xclock();
     tick_pblview();
-
-    time_t now = time(NULL);
-    struct tm* local_time = localtime(&now);
-
-    bool time_to_chime = local_time->tm_min == 0;
-    bool can_chime = persist_read_bool(MESSAGE_KEY_CAN_CHIME_FLAG);
-
-    APP_LOG(APP_LOG_LEVEL_INFO, "before: can_chime_flag = %d", can_chime);
-
-    if (time_to_chime && can_chime) {
-        vibes_double_pulse();
-        can_chime = 0;
-        APP_LOG(APP_LOG_LEVEL_INFO,
-                "Ringing hourly chime and setting can_chime to false.");
-    } else if (!time_to_chime) {
-        can_chime = 1;
-        APP_LOG(APP_LOG_LEVEL_INFO, "Cleared can_chime flag for next hour.");
-    }
-
-    persist_write_bool(MESSAGE_KEY_CAN_CHIME_FLAG, can_chime);
 }
 
 static void prv_window_load(Window* window) {

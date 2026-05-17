@@ -11,6 +11,12 @@ void inbox_received(DictionaryIterator* iter, void* context) {
     Tuple* clock_hands_color = dict_find(iter, MESSAGE_KEY_CLOCK_HANDS_COLOR);
     Tuple* xclock_disp_mode = dict_find(iter, MESSAGE_KEY_XCLOCK_MODE);
     Tuple* pblview_disp_mode = dict_find(iter, MESSAGE_KEY_PBLVIEW_MODE);
+    Tuple* hourly_chime = dict_find(iter, MESSAGE_KEY_HOURLY_CHIME);
+
+    if (hourly_chime) {
+        set_hourly_chime(hourly_chime->value->int32);
+        APP_LOG(APP_LOG_LEVEL_DEBUG, "is_hourly_chime = %d", is_hourly_chime());
+    }
 
     if (pblview_disp_mode) {
         set_pblview_display_mode(atoi(pblview_disp_mode->value->cstring));

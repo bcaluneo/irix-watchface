@@ -11,6 +11,12 @@ module.exports = [
         defaultValue: "General",
       },
       {
+        type: "toggle",
+        messageKey: "HOURLY_CHIME",
+        label: "Enable Hourly Chime",
+        defaultValue: true
+      },
+      {
         type: "radiogroup",
         messageKey: "XCLOCK_MODE",
         label: "xclock Display Mode",

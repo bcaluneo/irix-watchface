@@ -27,7 +27,7 @@ static float hour_hand_angle = 0, minute_hand_angle = 0;
 static const GSize minute_hand_rect = GSize(71, 71);
 static const GSize hour_hand_rect = GSize(51, 51);
 
-static const float HAND_BASE_OFFSET = 2.0f;
+static const float HAND_BASE_OFFSET = 0.0f;
 static const float HAND_BASE_HALF_WIDTH = 6.5f;
 
 static GPoint clock_center;
@@ -174,6 +174,26 @@ void tick_xclock() {
     text_layer_set_text(date_text_layer, date_buffer);
     text_layer_set_text(large_clock_text_layer, clock_buffer);
     text_layer_set_text(large_date_text_layer, date_buffer);
+
+    if (is_hourly_chime()) {
+        bool time_to_chime = local_time->tm_min == 0;
+        bool can_chime = persist_read_bool(MESSAGE_KEY_CAN_CHIME_FLAG);
+
+        APP_LOG(APP_LOG_LEVEL_INFO, "before: can_chime_flag = %d", can_chime);
+
+        if (time_to_chime && can_chime) {
+            vibes_double_pulse();
+            can_chime = 0;
+            APP_LOG(APP_LOG_LEVEL_INFO,
+                    "Ringing hourly chime and setting can_chime to false.");
+        } else if (!time_to_chime) {
+            can_chime = 1;
+            APP_LOG(APP_LOG_LEVEL_INFO,
+                    "Cleared can_chime flag for next hour.");
+        }
+
+        persist_write_bool(MESSAGE_KEY_CAN_CHIME_FLAG, can_chime);
+    }
 
     redraw_xclock();
 }
