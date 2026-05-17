@@ -210,11 +210,18 @@ void load_pblview(Window* window) {
     canvas = layer_create(GRect(0, 0, bounds.size.w, bounds.size.h));
     layer_set_update_proc(canvas, update_pblview_canvas);
 
+    switch (get_pblview_display_mode()) {
+        case BPM:
+            text_layer_set_text(metric_text_layer, "BPM");
+            break;
+        default:
+            text_layer_set_text(metric_text_layer, "RNG");
+            break;
+    }
+
     layer_add_child(window_layer, canvas);
     layer_add_child(window_layer, text_layer_get_layer(metric_text_layer));
     layer_add_child(window_layer, text_layer_get_layer(title_text_layer));
-
-    tick_pblview();
 }
 
 void unload_pblview(Window* window) {
