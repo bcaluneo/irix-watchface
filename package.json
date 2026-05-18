@@ -24,6 +24,7 @@
       "watchface": true
     },
     "messageKeys": [
+      "HOURLY_CHIME",
       "CAN_CHIME_FLAG",
       "PBLVIEW_MODE",
       "XCLOCK_MODE",
