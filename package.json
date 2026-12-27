@@ -1,12 +1,13 @@
 {
   "name": "irix",
   "author": "bcaluneo",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "keywords": [
     "pebble-app"
   ],
   "private": true,
   "dependencies": {
+    "@rebble/clay": "^1.0.10",
     "pebble-clay": "^1.0.4"
   },
   "pebble": {
@@ -57,13 +58,13 @@
         },
         {
           "type": "bitmap",
-          "name": "IMAGE_BT",
-          "file": "img/bt.png"
+          "name": "IMAGE_BG_CALENDAR",
+          "file": "img/bg_pebble_calendar.png"
         },
         {
           "type": "bitmap",
-          "name": "IMAGE_CHARGING",
-          "file": "img/charging.png"
+          "name": "IMAGE_TOOLCHEST",
+          "file": "img/toolchest.png"
         }
       ]
     }

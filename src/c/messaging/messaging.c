@@ -41,10 +41,12 @@ void inbox_received(DictionaryIterator* iter, void* context) {
                 get_clock_display_mode());
     }
 
+    set_toolchest_hidden(get_clock_display_mode() == CALENDAR);
+
     tick_pblview();
     redraw_bg();
     update_clock_bg();
-    redraw_xclock();
+    update_xclock_display_mode();
     light_enable_interaction();
 
     save_settings();

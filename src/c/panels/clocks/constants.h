@@ -1,0 +1,30 @@
+#include <pebble.h>
+
+#ifndef CLOCK_CONSTANTS_H
+#define CLOCK_CONSTANTS_H
+
+#define ANALOG_CLOCK_CENTER GPoint(136, 82)
+#define MINUTE_HAND_RECT GSize(71, 71)
+#define HOUR_HAND_RECT GSize(51, 51)
+#define HAND_BASE_HALF_WIDTH 6.5f
+
+#define DIGITAL_CLOCK_SPACING 20
+
+#define CLOCK_X_OFFSET 85
+#define CLOCK_Y_OFFSET 36
+#define CLOCK_WIDTH 103
+
+#define ANALOG_CLOCK_CENTER GPoint(136, 82)
+#define DEFAULT_CLOCK_CENTER GPoint(136, 110)
+
+#define DIGITAL_CLOCK_BOUNDS GRect(CLOCK_X_OFFSET, CLOCK_Y_OFFSET, CLOCK_WIDTH, 25)
+
+#define COL_COUNT 7
+#define ROW_COUNT 6
+#define X_PADDING 8
+#define Y_PADDING 13
+#define PANEL_WIDTH 176
+#define CALENDAR_Y 55
+#define CLOCK_Y 30
+
+#endif

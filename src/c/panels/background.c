@@ -3,7 +3,7 @@
 #include "../config/settings.h"
 
 static BitmapLayer* bg_track_layer;
-static GBitmap *bg_bitmap, *bg_analog_bitmap, *bg_digital_bitmap;
+static GBitmap *bg_bitmap, *bg_analog_bitmap, *bg_digital_bitmap, *bg_calendar;
 static Layer* canvas;
 
 void update_bg_canvas(Layer* layer, GContext* ctx) {
@@ -17,11 +17,11 @@ void update_clock_bg() {
         case DIGITAL:
             bitmap_layer_set_bitmap(bg_track_layer, bg_digital_bitmap);
             break;
-        case ANALOG:
-            bitmap_layer_set_bitmap(bg_track_layer, bg_analog_bitmap);
+        case CALENDAR:
+            bitmap_layer_set_bitmap(bg_track_layer, bg_calendar);
             break;
         default:
-            bitmap_layer_set_bitmap(bg_track_layer, bg_bitmap);
+            bitmap_layer_set_bitmap(bg_track_layer, bg_analog_bitmap);
             break;
     }
 }
@@ -36,10 +36,9 @@ void load_bg(Window* window) {
     layer_set_update_proc(canvas, update_bg_canvas);
 
     bg_bitmap = gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG);
-    bg_digital_bitmap =
-        gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_DIGITAL);
-    bg_analog_bitmap =
-        gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_ANALOG);
+    bg_digital_bitmap = gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_DIGITAL);
+    bg_analog_bitmap = gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_ANALOG);
+    bg_calendar = gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_CALENDAR);
 
     bg_track_layer = bitmap_layer_create(bounds);
 
@@ -56,6 +55,7 @@ void unload_bg(Window* window) {
     gbitmap_destroy(bg_bitmap);
     gbitmap_destroy(bg_digital_bitmap);
     gbitmap_destroy(bg_analog_bitmap);
+    gbitmap_destroy(bg_calendar);
 
     bitmap_layer_destroy(bg_track_layer);
 }
