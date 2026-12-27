@@ -4,7 +4,7 @@
 #define SETTINGS_H
 
 enum ClockDisplayMode {
-    BOTH, DIGITAL, ANALOG
+    DIGITAL, ANALOG, CALENDAR, CLOCK_DISPLAY_MODE_COUNT
 };
 
 enum PblViewDisplayMode {

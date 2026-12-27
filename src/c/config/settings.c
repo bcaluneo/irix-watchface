@@ -37,7 +37,7 @@ void set_hourly_chime(bool is_hourly_chime) {
 void load_settings() {
     settings.bg_color = GColorVividCerulean;
     settings.clock_hands_color = GColorVividCerulean;
-    settings.clock_display_mode = BOTH;
+    settings.clock_display_mode = ANALOG;
     settings.pblview_display_mode = RNG;
     settings.is_hourly_chime = 1;
 
