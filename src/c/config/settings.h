@@ -8,7 +8,7 @@ enum ClockDisplayMode {
 };
 
 enum PblViewDisplayMode {
-    RNG, BPM
+    RNG, BPM, STP
 };
 
 struct Settings {
