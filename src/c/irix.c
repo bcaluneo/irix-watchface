@@ -4,20 +4,12 @@
 #include "messaging/messaging.h"
 #include "panels/background.h"
 #include "panels/pblview.h"
-#include "panels/stats.h"
 #include "panels/toolchest.h"
 #include "panels/xclock.h"
 
 static Window* s_window;
 
-static void battery_state_handler(BatteryChargeState charge) {
-    tick_toolchest();
-    tick_stats();
-}
-
 static void tick_handler(struct tm* tick_time, TimeUnits units_changed) {
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "tick_handler called.");
-
     tick_toolchest();
     tick_xclock();
     tick_pblview();
@@ -28,7 +20,6 @@ static void prv_window_load(Window* window) {
     load_toolchest(window);
     load_xclock(window);
     load_pblview(window);
-    load_stats(window);
 }
 
 static void prv_window_unload(Window* window) {
@@ -36,7 +27,6 @@ static void prv_window_unload(Window* window) {
     unload_toolchest(window);
     unload_xclock(window);
     unload_pblview(window);
-    unload_stats(window);
 }
 
 static void prv_init(void) {
@@ -47,11 +37,6 @@ static void prv_init(void) {
                                          });
     const bool animated = true;
     window_stack_push(s_window, animated);
-
-    connection_service_subscribe((ConnectionHandlers){
-        .pebble_app_connection_handler = bluetooth_callback_stats});
-
-    battery_state_service_subscribe(battery_state_handler);
 
     tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
 
@@ -67,8 +52,7 @@ int main(void) {
 
     prv_init();
 
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "Done initializing, pushed window: %p",
-            s_window);
+    APP_LOG(APP_LOG_LEVEL_DEBUG, "Done initializing, pushed window: %p", s_window);
 
     app_event_loop();
     prv_deinit();
