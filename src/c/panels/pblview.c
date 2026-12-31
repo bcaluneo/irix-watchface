@@ -45,7 +45,7 @@ void calculate_seg_from_bpm(struct SegmentData* seg, int bpm, int min_bpm, int m
 
 void reset_data() {
     for (int i = 0; i < SEGMENT_COUNT; ++i) {
-        display_segs[i].primary_h = 0;
+        display_segs[i].primary_h = get_pblview_display_mode() == BPM ? SEGMENT_HEIGHT : 0;
         display_segs[i].secondary_h = 0;
         display_segs[i].tertiary_h = 0;
 
