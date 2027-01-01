@@ -83,6 +83,10 @@ void calendar_tick_clock(struct tm* local_time) {
         prev_dom = current_dom;
     }
 
+    for (int i = 0; i < COL_COUNT * ROW_COUNT; ++i) {
+        snprintf(cells[i], 8, " ");
+    }
+
     for (int i = shift; i < days_in_month + shift; ++i) {
         int row = i / COL_COUNT;
         int col = i % COL_COUNT;
